@@ -8,7 +8,8 @@ const cache = new NodeCache({ stdTTL: 3600 });
 router.get('/', async (req, res) => {
   try {
     const today = new Date().toISOString().split('T')[0];
-    const date = req.query.date || today;
+    const yesterday = new Date(Date.now()-86400000).toISOString().split('T')[0];
+    const date = req.query.date || yesterday;
     const count = req.query.count ? Math.min(Math.max(parseInt(req.query.count), 1), 10) : undefined;
     const thumbs = req.query.thumbs === 'true';
 
@@ -17,7 +18,8 @@ router.get('/', async (req, res) => {
     if (cached) return res.json(cached);
 
     const API_KEY = process.env.NASA_API_KEY || 'DEMO_KEY';
-    const params = { api_key: API_KEY, thumbs };
+    const params = { api_key: API_KEY };
+    if (thumbs) params.thumbs = thumbs;
     if (count) {
       params.count = count;
     } else {
